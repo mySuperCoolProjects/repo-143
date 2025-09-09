@@ -1,0 +1,172 @@
+<div id='carousel' data-auto='true'>
+  <div id='scene'>
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764571-70698100-9009-11eb-90b0-b42c3dd1d7d3.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764570-6fd0ea80-9009-11eb-9466-2b2063b82ddb.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764569-6f385400-9009-11eb-9066-ef6c086b7587.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764568-6e9fbd80-9009-11eb-9efe-f52b73ec056c.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764566-6e072700-9009-11eb-9169-d5c82f3edffa.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764565-6d6e9080-9009-11eb-8212-14b983fed967.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764563-6cd5fa00-9009-11eb-99a2-1a8d7492d824.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764562-6ba4cd00-9009-11eb-91fc-18dd1ce8c8a4.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764579-72cbdb00-9009-11eb-8d76-029b1efef4cc.jpg'
+      alt=''
+    />
+    <img
+      class='carousel_item'
+      src='https://user-images.githubusercontent.com/26748614/112764577-72334480-9009-11eb-940d-a10aaaab2b64.jpg'
+      alt=''
+    />
+  </div>
+
+  <div id='carousel_btn'>
+    <div class='btn prev'>Prev</div>
+    <div class='btn next'>Next</div>
+  </div>
+</div>
+
+<script>
+  /**
+   * 3D Carousel images gallery
+   * Inspired by David DeSandro's tutorial: https://3dtransforms.desandro.com/
+   */
+
+  type Nullable<T> = T | null;
+
+  class Carousel3D {
+    private carousel: HTMLElement;
+    private scene: HTMLElement;
+    private items: HTMLElement[];
+    private buttonWrapper: HTMLElement;
+    private n: number;
+    private currIndex = 0;
+    private theta: number;
+    private intervalId: number | null = null;
+    private autoCarousel: boolean;
+
+    constructor(
+      carouselId = 'carousel',
+      sceneId = 'scene',
+      btnId = 'carousel_btn'
+    ) {
+      const carousel = document.getElementById(carouselId);
+      const scene = document.getElementById(sceneId);
+      const buttonWrapper = document.getElementById(btnId);
+      const items = Array.from(
+        document.querySelectorAll<HTMLElement>('.carousel_item')
+      );
+
+      if (!carousel || !scene || !buttonWrapper || items.length === 0) {
+        throw new Error('Carousel: missing required DOM elements');
+      }
+
+      this.carousel = carousel;
+      this.scene = scene;
+      this.items = items;
+      this.buttonWrapper = buttonWrapper;
+      this.n = items.length;
+      this.theta = (2 * Math.PI) / this.n;
+      this.autoCarousel = this.carousel.dataset.auto === 'true';
+
+      this.setupCarousel(this.getItemWidth());
+      this.setupNavigation();
+
+      window.addEventListener('resize', () => {
+        if (this.intervalId) clearInterval(this.intervalId);
+        this.setupCarousel(this.getItemWidth());
+      });
+    }
+
+    private getItemWidth(): number {
+      return parseFloat(getComputedStyle(this.items[0]).width);
+    }
+
+    private setupCarousel(width: number): void {
+      const apothem = width / (2 * Math.tan(Math.PI / this.n));
+      this.scene.style.transformOrigin = `50% 50% ${-apothem}px`;
+
+      this.items.forEach((item, i) => {
+        if (i === 0) return;
+        item.style.transformOrigin = `50% 50% ${-apothem}px`;
+        item.style.transform = `rotateY(${i * this.theta}rad)`;
+      });
+
+      if (this.autoCarousel) {
+        this.setCarouselInterval();
+      }
+    }
+
+    private setCarouselInterval(): void {
+      this.intervalId = window.setInterval(() => {
+        this.currIndex++;
+        this.rotateScene();
+      }, 3000);
+    }
+
+    private rotateScene(): void {
+      this.scene.style.transform = `rotateY(${this.currIndex * -this.theta}rad)`;
+    }
+
+    private setupNavigation(): void {
+      this.buttonWrapper.addEventListener('click', (e: MouseEvent) => {
+        e.stopPropagation();
+        const target = e.target as HTMLElement;
+
+        if (target.classList.contains('next')) {
+          this.currIndex++;
+        } else if (target.classList.contains('prev')) {
+          this.currIndex--;
+        }
+
+        if (this.intervalId) clearInterval(this.intervalId);
+        this.rotateScene();
+
+        if (this.autoCarousel) {
+          setTimeout(() => this.setCarouselInterval(), 3000);
+        }
+      });
+    }
+  }
+
+  // Inicialización
+  window.addEventListener('load', () => {
+    try {
+      new Carousel3D();
+    } catch (err) {
+      console.error(err);
+    }
+  });
+</script>
